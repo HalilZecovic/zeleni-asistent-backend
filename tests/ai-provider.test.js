@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 process.env.SUPABASE_URL ??= 'https://example.supabase.co';
 process.env.SUPABASE_PUBLISHABLE_KEY ??= 'test-publishable-key';
 
-const { createAiProviderHeaders } = await import('../src/services/ai-service.js');
+const { createAiModelOptions, createAiProviderHeaders } = await import('../src/services/ai-service.js');
 
 test('local AI provider can be used without an API key', () => {
   assert.deepEqual(
@@ -27,5 +27,23 @@ test('configured AI provider receives the bearer token', () => {
       'Content-Type': 'application/json',
       Authorization: 'Bearer test-key'
     }
+  );
+});
+
+test('local Qwen 3 disables its extended thinking mode', () => {
+  assert.deepEqual(
+    createAiModelOptions('qwen3:4b', 'http://127.0.0.1:11434/v1'),
+    { think: false }
+  );
+});
+
+test('other models and remote providers keep their default options', () => {
+  assert.deepEqual(
+    createAiModelOptions('qwen2.5:3b', 'http://127.0.0.1:11434/v1'),
+    {}
+  );
+  assert.deepEqual(
+    createAiModelOptions('qwen3:4b', 'https://api.example.com/v1'),
+    {}
   );
 });

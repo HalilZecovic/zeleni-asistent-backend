@@ -3,7 +3,7 @@
 Mobilna aplikacija i REST backend za ličnu kolekciju biljaka. Vlasnik vodi evidenciju njege, podešava podsjetnik na telefonu i pita AI savjetnika koji koristi vrstu biljke, lokaciju, osvjetljenje i nedavne zapise.
 
 - GitHub: https://github.com/HalilZecovic/zeleni-asistent-backend
-- Miro tabla: **dodati javni link nakon izrade table** (sadržaj i skice su pripremljeni u [`docs/miro-board-outline.md`](docs/miro-board-outline.md)).
+- Miro tabla: [Zeleni Asistent — plan aplikacije](https://miro.com/app/board/uXjVE_f-3AY=/?share_link_id=955662429923).
 
 ## Tehnologije
 

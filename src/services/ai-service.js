@@ -29,6 +29,11 @@ export function createAiModelOptions(model, baseUrl) {
   return isLocalQwen3 ? { think: false } : {};
 }
 
+export function getAiRequestTimeout(baseUrl) {
+  const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  return localHosts.has(new URL(baseUrl).hostname) ? 120000 : 30000;
+}
+
 async function loadPlantContext(client, userId, plantId) {
   let query = client
     .from('user_plants')
@@ -105,7 +110,7 @@ async function generateAdvice(question, context, history) {
           { role: 'user', content: question }
         ]
       }),
-      signal: AbortSignal.timeout(30000)
+      signal: AbortSignal.timeout(getAiRequestTimeout(env.AI_BASE_URL))
     });
   } catch (error) {
     console.error('AI provider request failed:', error);

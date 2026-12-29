@@ -4,7 +4,11 @@ import assert from 'node:assert/strict';
 process.env.SUPABASE_URL ??= 'https://example.supabase.co';
 process.env.SUPABASE_PUBLISHABLE_KEY ??= 'test-publishable-key';
 
-const { createAiModelOptions, createAiProviderHeaders } = await import('../src/services/ai-service.js');
+const {
+  createAiModelOptions,
+  createAiProviderHeaders,
+  getAiRequestTimeout
+} = await import('../src/services/ai-service.js');
 
 test('local AI provider can be used without an API key', () => {
   assert.deepEqual(
@@ -46,4 +50,9 @@ test('other models and remote providers keep their default options', () => {
     createAiModelOptions('qwen3:4b', 'https://api.example.com/v1'),
     {}
   );
+});
+
+test('local AI receives a longer timeout than remote AI', () => {
+  assert.equal(getAiRequestTimeout('http://127.0.0.1:11434/v1'), 120000);
+  assert.equal(getAiRequestTimeout('https://api.example.com/v1'), 30000);
 });

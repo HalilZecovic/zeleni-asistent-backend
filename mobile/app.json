@@ -33,6 +33,12 @@
         {
           "color": "#315C45"
         }
+      ],
+      [
+        "./plugins/withLocalBackendNetwork",
+        {
+          "host": "192.168.100.162"
+        }
       ]
     ],
     "experiments": {

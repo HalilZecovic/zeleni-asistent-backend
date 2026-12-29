@@ -30,7 +30,6 @@
       [
         "expo-notifications",
         {
-          "defaultChannel": "plant-care-reminders",
           "color": "#315C45"
         }
       ]

@@ -29,6 +29,12 @@ test('registration validates input before calling Supabase', async () => {
   assert.equal(response.body.error.code, 'VALIDATION_ERROR');
 });
 
+test('refresh endpoint validates token input', async () => {
+  const response = await api.post('/api/v1/auth/refresh').send({});
+  assert.equal(response.status, 400);
+  assert.equal(response.body.error.code, 'VALIDATION_ERROR');
+});
+
 test('plant endpoints require authentication', async () => {
   const response = await api.get('/api/v1/plants');
   assert.equal(response.status, 401);

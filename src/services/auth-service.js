@@ -22,6 +22,14 @@ export async function login({ email, password }) {
   return data;
 }
 
+export async function refresh(refreshToken) {
+  const { data, error } = await supabase.auth.refreshSession({
+    refresh_token: refreshToken
+  });
+  handleError(error);
+  return data;
+}
+
 export async function logout(token) {
   const response = await fetch(`${env.SUPABASE_URL}/auth/v1/logout`, {
     method: 'POST',

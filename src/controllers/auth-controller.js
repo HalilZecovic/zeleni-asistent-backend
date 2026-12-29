@@ -11,6 +11,11 @@ export const login = asyncHandler(async (req, res) => {
   res.json({ data: { user: data.user, session: data.session } });
 });
 
+export const refresh = asyncHandler(async (req, res) => {
+  const data = await service.refresh(req.body.refresh_token);
+  res.json({ data: { user: data.user, session: data.session } });
+});
+
 export const logout = asyncHandler(async (req, res) => {
   const token = req.get('authorization').replace(/^Bearer\s+/i, '');
   await service.logout(token);

@@ -8,6 +8,20 @@ function checkDatabase(error) {
   throw new AppError(500, 'DATABASE_ERROR', 'Greška pri pristupu bazi podataka.');
 }
 
+export function createAiProviderHeaders(apiKey, baseUrl) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (apiKey) {
+    headers.Authorization = `Bearer ${apiKey}`;
+    return headers;
+  }
+
+  const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  if (!localHosts.has(new URL(baseUrl).hostname)) {
+    throw new AppError(503, 'AI_NOT_CONFIGURED', 'Za AI servis van računara potreban je API ključ.');
+  }
+  return headers;
+}
+
 async function loadPlantContext(client, userId, plantId) {
   let query = client
     .from('user_plants')
@@ -61,18 +75,12 @@ async function loadConversation(client, sessionId, plantId) {
 }
 
 async function generateAdvice(question, context, history) {
-  if (!env.AI_API_KEY) {
-    throw new AppError(503, 'AI_NOT_CONFIGURED', 'AI savjetnik još nije konfigurisan. Dodaj AI_API_KEY u .env.');
-  }
-
+  const headers = createAiProviderHeaders(env.AI_API_KEY, env.AI_BASE_URL);
   let response;
   try {
     response = await fetch(`${env.AI_BASE_URL.replace(/\/+$/, '')}/chat/completions`, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.AI_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
+      headers,
       body: JSON.stringify({
         model: env.AI_MODEL,
         temperature: 0.4,

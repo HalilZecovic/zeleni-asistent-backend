@@ -25,13 +25,13 @@ npm run dev
 
 Server podrazumijevano radi na `http://localhost:3000`, a `GET /health` provjerava da li je pokrenut. Na Windows PowerShell-u koristi `npm.cmd install`, `npm.cmd test` i `npm.cmd start`.
 
-Za AI endpoint dodaj `AI_API_KEY` sa aktivnim kreditima u lokalni `.env`. Podrazumijevani model je `gpt-4o-mini`. API ključ ostaje na backendu, nikad u mobilnoj aplikaciji ili Git-u. `.env` je ignorisan u Git-u.
+AI može raditi bez plaćenog API ključa preko Ollama-e na tvom računaru. Instaliraj Ollama, preuzmi model, pa u backend `.env` postavi `AI_API_KEY=` (prazno), `AI_BASE_URL=http://127.0.0.1:11434/v1` i `AI_MODEL=qwen2.5:3b`. Pokreni Ollama i backend dok koristiš AI; Ollama model se izvršava lokalno. Za udaljeni AI provider potreban je njegov API ključ. Nikad ne stavljaj API ključeve u mobilnu aplikaciju ili Git. `.env` je ignorisan u Git-u.
 
 ## Mobilna aplikacija (Expo Go)
 
 1. U posebnom terminalu uđi u `mobile/` i kopiraj `mobile/.env.example` kao `mobile/.env`.
 2. U `EXPO_PUBLIC_API_URL` postavi LAN IP adresu računara, npr. `http://192.168.1.25:3000/api/v1`. Telefon i računar moraju biti na istoj Wi-Fi mreži; telefonska aplikacija ne može koristiti `localhost` računara.
-3. U `mobile/` pokreni `npm install`, pa `npx expo start`. Skeniraj QR kod pomoću Expo Go. Projekat koristi Expo SDK 57 da odgovara kursnoj verziji Expo Go.
+3. U `mobile/` pokreni `npm install`, pa `npx expo start`. Skeniraj QR kod pomoću Expo Go. Projekat koristi Expo SDK 58.
 4. Backend mora istovremeno raditi u drugom terminalu. Ako Windows pita za mrežni pristup, dozvoli ga za privatnu mrežu.
 
 `npm run build:apk` pokreće EAS Android APK build nakon prijave u Expo/EAS nalog. Podešavanja su u `mobile/eas.json`.

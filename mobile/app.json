@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Zeleni Asistent",
+    "slug": "zeleni-asistent",
+    "scheme": "zeleniasistent",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "bundleIdentifier": "com.halilzecovic.zeleniasistent",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.halilzecovic.zeleniasistent",
+      "adaptiveIcon": {
+        "backgroundColor": "#F4F4E9",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "plant-care-reminders",
+          "color": "#315C45"
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

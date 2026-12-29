@@ -14,6 +14,7 @@
     },
     "android": {
       "package": "com.halilzecovic.zeleniasistent",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "backgroundColor": "#F4F4E9",
         "foregroundImage": "./assets/android-icon-foreground.png",

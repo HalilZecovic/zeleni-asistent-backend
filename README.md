@@ -1,6 +1,9 @@
 # Zeleni Asistent
 
-Backend API za ličnu kolekciju biljaka i kontekstualnog AI savjetnika za njegu. Savjetnik ne daje generičke odgovore: u obzir uzima vrstu biljke, lokaciju, osvjetljenje, bilješke vlasnika i posljednjih deset događaja njege. Razgovori se čuvaju u Supabase bazi i mogu se nastaviti kasnije. API je pripremljen za buduću React Native aplikaciju.
+Mobilna aplikacija i REST backend za ličnu kolekciju biljaka. Vlasnik vodi evidenciju njege, podešava podsjetnik na telefonu i pita AI savjetnika koji koristi vrstu biljke, lokaciju, osvjetljenje i nedavne zapise.
+
+- GitHub: https://github.com/HalilZecovic/zeleni-asistent-backend
+- Miro tabla: **dodati javni link nakon izrade table** (sadržaj i skice su pripremljeni u [`docs/miro-board-outline.md`](docs/miro-board-outline.md)).
 
 ## Tehnologije
 
@@ -8,12 +11,11 @@ Backend API za ličnu kolekciju biljaka i kontekstualnog AI savjetnika za njegu.
 - Supabase PostgreSQL, Supabase Auth i Row Level Security.
 - Zod validacija; OpenAI-kompatibilan Chat Completions API za AI odgovore. API ključ modela ostaje samo na backend serveru.
 
-## Lokalno pokretanje
+## Pokretanje backenda
 
-1. Napravi Supabase projekat.
-2. U Supabase **SQL Editor** redom izvrši sve SQL migracije iz `supabase/migrations/`.
-3. Kopiraj `.env.example` u `.env` i podesi `SUPABASE_URL` i `SUPABASE_PUBLISHABLE_KEY` iz Supabase Project Settings → API Keys.
-4. Instaliraj Node.js 20 ili noviji, pa pokreni:
+1. U Supabase **SQL Editor** izvrši `supabase/migrations/202611260001_initial_schema.sql`.
+2. Kopiraj `.env.example` u `.env` i podesi `SUPABASE_URL` i `SUPABASE_PUBLISHABLE_KEY`.
+3. U glavnom folderu instaliraj Node.js pakete i pokreni backend:
 
 ```bash
 npm install
@@ -21,9 +23,20 @@ npm test
 npm run dev
 ```
 
-Server podrazumijevano radi na `http://localhost:3000`, a `GET /health` provjerava da li je pokrenut. Na Windows PowerShell-u, ako je `npm.ps1` blokiran, koristi `npm.cmd install`, `npm.cmd test` i `npm.cmd start`.
+Server podrazumijevano radi na `http://localhost:3000`, a `GET /health` provjerava da li je pokrenut. Na Windows PowerShell-u koristi `npm.cmd install`, `npm.cmd test` i `npm.cmd start`.
 
-Za AI endpoint dodaj svoj `AI_API_KEY` u lokalni `.env`; bez njega ostatak backend-a i CRUD funkcije rade, a `/ai/ask` jasno vraća `503 AI_NOT_CONFIGURED`. Podrazumijevani model je `gpt-4o-mini`; po potrebi se mijenjaju `AI_BASE_URL` i `AI_MODEL`. Nikad ne stavljaj Supabase tajni/service-role ključ ili AI API ključ u mobilnu aplikaciju, Git ili Postman. `.env` je ignorisan u Git-u. Odgovori AI-ja su informativni savjeti, ne pouzdana dijagnoza biljnih bolesti.
+Za AI endpoint dodaj `AI_API_KEY` sa aktivnim kreditima u lokalni `.env`. Podrazumijevani model je `gpt-4o-mini`. API ključ ostaje na backendu, nikad u mobilnoj aplikaciji ili Git-u. `.env` je ignorisan u Git-u.
+
+## Mobilna aplikacija (Expo Go)
+
+1. U posebnom terminalu uđi u `mobile/` i kopiraj `mobile/.env.example` kao `mobile/.env`.
+2. U `EXPO_PUBLIC_API_URL` postavi LAN IP adresu računara, npr. `http://192.168.1.25:3000/api/v1`. Telefon i računar moraju biti na istoj Wi-Fi mreži; telefonska aplikacija ne može koristiti `localhost` računara.
+3. U `mobile/` pokreni `npm install`, pa `npx expo start`. Skeniraj QR kod pomoću Expo Go. Projekat koristi Expo SDK 57 da odgovara kursnoj verziji Expo Go.
+4. Backend mora istovremeno raditi u drugom terminalu. Ako Windows pita za mrežni pristup, dozvoli ga za privatnu mrežu.
+
+`npm run build:apk` pokreće EAS Android APK build nakon prijave u Expo/EAS nalog. Podešavanja su u `mobile/eas.json`.
+
+Lokalni podsjetnik za njegu koristi native notifikacije telefona. AI razgovor traži funkcionalan backend AI provider ključ i raspoložive kredite. Odgovori su informativni savjeti, ne pouzdana dijagnoza bolesti biljaka.
 
 ## Struktura i tok zahtjeva
 
@@ -35,6 +48,8 @@ Za AI endpoint dodaj svoj `AI_API_KEY` u lokalni `.env`; bez njega ostatak backe
 - `src/config/` učitava environment varijable i pravi Supabase klijente.
 - `supabase/migrations/` čuva relacijsku šemu, seed vrste, funkcije i RLS pravila.
 - `postman/` sadrži uvozivu kolekciju za API demonstraciju.
+- `mobile/` je React Native/Expo aplikacija, sa file-based ekranima, sigurnim čuvanjem sesije i podsjetnicima.
+- `docs/miro-board-outline.md` sadrži sadržaj za obaveznu Miro tablu i skice sedam ekrana.
 
 Tok: HTTP zahtjev → Express middleware → ruta → autentifikacija/validacija → kontroler → servis → Supabase ili AI provider → JSON odgovor. Za pristup tabelama API koristi publishable ključ zajedno sa korisničkim JWT-om; RLS u bazi ograničava privatne podatke na vlasnika.
 
@@ -50,6 +65,7 @@ Za zaštićene zahtjeve pošalji `Authorization: Bearer <access_token>`.
 |---|---|---|
 | POST | `/api/v1/auth/register` | Registracija sa emailom, lozinkom i imenom |
 | POST | `/api/v1/auth/login` | Prijava i dobijanje access tokena |
+| POST | `/api/v1/auth/refresh` | Obnova istekle sesije pomoću refresh tokena |
 | POST | `/api/v1/auth/logout` | Opoziv tekuće sesije |
 | GET | `/api/v1/plants/species` | Katalog vrsta biljaka |
 | GET/POST | `/api/v1/plants` | Lista mojih biljaka / dodavanje biljke |

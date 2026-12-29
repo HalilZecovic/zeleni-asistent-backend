@@ -13,6 +13,10 @@ export const loginSchema = z.object({
   password: z.string().min(1)
 });
 
+export const refreshSchema = z.object({
+  refresh_token: z.string().min(1)
+});
+
 export const plantSchema = z.object({
   species_id: uuid,
   nickname: z.string().trim().min(1).max(80),

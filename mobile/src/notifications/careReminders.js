@@ -14,13 +14,6 @@ export async function scheduleWateringReminder(plant) {
     throw new Error('Dozvoli obavještenja u podešavanjima telefona da bi podsjetnik radio.');
   }
 
-  if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('plant-care-reminders', {
-      name: 'Podsjetnici za biljke',
-      importance: Notifications.AndroidImportance.DEFAULT
-    });
-  }
-
   const key = reminderKey(plant.id);
   const previousId = await SecureStore.getItemAsync(key);
   if (previousId) await Notifications.cancelScheduledNotificationAsync(previousId);
@@ -38,8 +31,7 @@ export async function scheduleWateringReminder(plant) {
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
-      date: scheduledFor,
-      channelId: 'plant-care-reminders'
+      date: scheduledFor
     }
   });
   await SecureStore.setItemAsync(key, notificationId);

@@ -22,6 +22,13 @@ export function createAiProviderHeaders(apiKey, baseUrl) {
   return headers;
 }
 
+export function createAiModelOptions(model, baseUrl) {
+  const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  const isLocalQwen3 = localHosts.has(new URL(baseUrl).hostname)
+    && /^qwen3(?::|$)/i.test(model);
+  return isLocalQwen3 ? { think: false } : {};
+}
+
 async function loadPlantContext(client, userId, plantId) {
   let query = client
     .from('user_plants')
@@ -83,11 +90,12 @@ async function generateAdvice(question, context, history) {
       headers,
       body: JSON.stringify({
         model: env.AI_MODEL,
+        ...createAiModelOptions(env.AI_MODEL, env.AI_BASE_URL),
         temperature: 0.4,
         messages: [
           {
             role: 'system',
-            content: 'Ti si Zeleni Asistent, pažljiv digitalni savjetnik za kućne biljke. Odgovaraj na jeziku korisnika. Koristi dostavljene podatke o njegovim biljkama, osvjetljenju i evidenciji njege. Daj konkretne i oprezne korake za njegu. Ne izmišljaj podatke koji nedostaju; reci kada je potrebna dodatna informacija. Kod mogućih bolesti navedi da je procjena informativna, ne garantuj dijagnozu i predloži izolovanje biljke ako postoji rizik širenja. Nikada ne preporučuj gutanje biljaka ili neprovjerene hemikalije.'
+            content: 'Ti si Zeleni Asistent, pažljiv digitalni savjetnik za kućne biljke. Odgovaraj na bosanskom, srpskom ili hrvatskom jeziku, latinicom, prateći jezik korisnika. Odgovaraj direktno i kratko, u 2–5 jasnih rečenica ili nekoliko kratkih koraka. Ne prikazuj interni tok razmišljanja. Koristi dostavljene podatke o biljkama, osvjetljenju i evidenciji njege. Ne izmišljaj podatke koji nedostaju; reci kada je potrebna dodatna informacija. Kod mogućih bolesti naglasi da je procjena informativna, ne garantuj dijagnozu i predloži izolovanje biljke ako postoji rizik širenja. Nikada ne preporučuj gutanje biljaka ili neprovjerene hemikalije.'
           },
           {
             role: 'system',
